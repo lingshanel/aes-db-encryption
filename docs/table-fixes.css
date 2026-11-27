@@ -1,0 +1,54 @@
+/* Data-table interaction fixes kept separate from the KRDS base theme. */
+.data-table {
+  table-layout: fixed;
+}
+
+.table-scroller:focus {
+  outline: 0 !important;
+}
+
+.data-table td:has(.cell-checkbox) {
+  min-width: 0;
+  max-width: 270px;
+  overflow: hidden;
+}
+
+.data-table .cell-wrap {
+  width: 100%;
+  min-width: 0;
+  max-width: 240px;
+  overflow: hidden;
+}
+
+.data-table .cell-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data-table td:has(.cell-checkbox:checked) {
+  position: relative;
+  background: #e8f0ff !important;
+  box-shadow: inset 0 0 0 2px #246bfd;
+}
+
+.data-table td:has(.cell-checkbox:checked) .cell-value {
+  color: #0b3b91;
+  font-weight: 800;
+}
+
+.data-table .cell-checkbox:focus,
+.data-table .cell-checkbox:focus-visible {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+.data-table .cell-wrap:has(.cell-checkbox:focus-visible) {
+  border-radius: 4px;
+  outline: 3px solid #ffbf47;
+  outline-offset: 2px;
+}
+
