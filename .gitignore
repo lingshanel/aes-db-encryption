@@ -1,0 +1,15 @@
+target/
+.settings/
+.metadata/
+.idea/
+*.iml
+*.war
+*.class
+*.log
+.env
+.env.*
+!.env.example
+*.dump
+*.sql
+*.bak
+

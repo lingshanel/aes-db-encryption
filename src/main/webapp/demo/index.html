@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="KRDS 기반 공공시설 안전점검 데이터 AES-256-GCM 보호관리 데모">
+  <title>공공시설 데이터 보호센터</title>
+  <link rel="stylesheet" href="./krds/krds.min.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./krds/krds.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <div class="gov-banner">
+    <div class="page-shell"><span class="flag-mark" aria-hidden="true"></span>이 화면은 포트폴리오용 가상 공공서비스 데모입니다.</div>
+  </div>
+
+  <header class="site-header">
+    <div class="page-shell header-row">
+      <a class="brand" href="#main" aria-label="공공시설 데이터 보호센터 홈">
+        <span class="brand-symbol" aria-hidden="true">안전</span>
+        <span><strong>공공시설 데이터 보호센터</strong><small>Public Facility Data Protection Center</small></span>
+      </a>
+      <div class="header-meta"><span class="demo-badge">PORTFOLIO DEMO</span><span>브라우저 로컬 실행</span></div>
+    </div>
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <div class="page-shell"><a class="active" href="#workspace">데이터 보호관리</a><a href="#guide">이용안내</a><a href="#architecture">구현구조</a></div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero page-shell" aria-labelledby="page-title">
+      <div>
+        <p class="breadcrumb">홈 <span aria-hidden="true">/</span> 데이터 보호관리</p>
+        <p class="eyebrow">AES-256-GCM · KRDS · STATIC DEMO</p>
+        <h1 id="page-title">시설 안전점검 데이터<br>보호관리</h1>
+        <p class="hero-copy">가상의 공공시설 점검 데이터를 조회하고, 선택한 셀을 실제 Web Crypto API의 AES-256-GCM으로 암호화·복호화합니다. 생성·수정·삭제까지 한 화면에서 체험할 수 있습니다.</p>
+      </div>
+      <aside class="hero-panel" aria-label="데모 보안 안내">
+        <strong>공개 데모 보호 원칙</strong>
+        <ul>
+          <li>실제 기관·업무·DB 정보를 사용하지 않습니다.</li>
+          <li>암호화 키는 현재 브라우저 세션에만 존재합니다.</li>
+          <li>새로고침하면 모든 데이터가 초기화됩니다.</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="status-strip" aria-label="서비스 상태">
+      <div class="page-shell status-grid">
+        <div><span class="status-icon shield" aria-hidden="true"></span><p><small>암호화 방식</small><strong>AES-256-GCM</strong></p></div>
+        <div><span class="status-icon key" aria-hidden="true"></span><p><small>키 관리</small><strong>세션 임시 키</strong></p></div>
+        <div><span class="status-icon data" aria-hidden="true"></span><p><small>데이터 범위</small><strong>가상 표본 3종</strong></p></div>
+        <div><span class="status-icon check" aria-hidden="true"></span><p><small>현재 상태</small><strong class="service-ready">정상</strong></p></div>
+      </div>
+    </section>
+
+    <section id="workspace" class="workspace-section page-shell" aria-labelledby="workspace-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">DATA WORKSPACE</p><h2 id="workspace-title">데이터 보호 작업공간</h2><p>데이터셋과 셀을 선택한 뒤 필요한 작업을 실행하세요.</p></div>
+        <button id="reset-demo" class="button secondary" type="button">데모 초기화</button>
+      </div>
+
+      <div class="metric-grid" aria-label="데이터 요약">
+        <article><span>선택 데이터셋</span><strong id="metric-dataset">-</strong><small id="metric-table">-</small></article>
+        <article><span>전체 데이터</span><strong><b id="metric-rows">0</b>건</strong><small>현재 데이터셋 기준</small></article>
+        <article><span>암호화된 셀</span><strong><b id="metric-encrypted">0</b>셀</strong><small>ENC 접두어 기준</small></article>
+        <article><span>선택 항목</span><strong><b id="metric-selected">0</b>셀</strong><small id="metric-row-selected">선택 행 없음</small></article>
+      </div>
+
+      <div class="workspace-layout">
+        <aside class="dataset-panel" aria-labelledby="dataset-title">
+          <div class="panel-title"><div><p class="eyebrow">DATASET</p><h3 id="dataset-title">데이터셋 선택</h3></div><span id="dataset-count" class="count-badge">3</span></div>
+          <div id="dataset-list" class="dataset-list" role="list"></div>
+          <div class="dataset-help"><strong>표본 데이터 안내</strong><p>모든 값은 기능 시연을 위해 만든 가상 데이터입니다.</p></div>
+        </aside>
+
+        <div class="data-panel">
+          <div class="data-toolbar">
+            <div><p class="eyebrow">SELECTED DATASET</p><h3 id="table-title">-</h3><p id="table-description" class="table-description">-</p></div>
+            <div class="toolbar-actions" aria-label="데이터 작업">
+              <button id="create-btn" class="button primary" type="button">행 생성</button>
+              <button id="edit-btn" class="button secondary" type="button" disabled>행 수정</button>
+              <button id="delete-btn" class="button danger-outline" type="button" disabled>행 삭제</button>
+              <span class="toolbar-divider" aria-hidden="true"></span>
+              <button id="encrypt-btn" class="button dark" type="button" disabled>선택 암호화</button>
+              <button id="decrypt-btn" class="button secondary" type="button" disabled>선택 복호화</button>
+            </div>
+          </div>
+
+          <div class="selection-guide">
+            <p><strong>선택 방법</strong> 행의 원형 선택은 수정·삭제에, 각 셀의 사각 선택은 암복호화에 사용합니다.</p>
+            <button id="clear-selection" class="text-button" type="button">선택 초기화</button>
+          </div>
+
+          <div class="table-scroller" tabindex="0" aria-label="데이터 표 가로 세로 스크롤 영역">
+            <table class="data-table">
+              <thead id="table-head"></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span>총 <strong id="total-count">0</strong>건</span>
+            <nav id="pagination" class="pagination" aria-label="페이지 선택"></nav>
+            <span>행 <strong id="selected-row-count">0</strong>건 · 셀 <strong id="selected-cell-count">0</strong>개 선택</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="guide" class="info-section page-shell" aria-labelledby="guide-title">
+      <div class="section-heading compact"><div><p class="eyebrow">HOW TO USE</p><h2 id="guide-title">데모 이용안내</h2></div></div>
+      <div class="step-grid">
+        <article><span>1</span><h3>데이터 선택</h3><p>좌측에서 가상의 공공시설 데이터셋을 선택합니다.</p></article>
+        <article><span>2</span><h3>셀 선택</h3><p>보호할 셀의 체크박스를 선택합니다. 여러 셀을 함께 선택할 수 있습니다.</p></article>
+        <article><span>3</span><h3>암복호화 실행</h3><p>확인 창에서 대상을 검토한 후 AES-256-GCM 처리를 실행합니다.</p></article>
+        <article><span>4</span><h3>CRUD 확인</h3><p>행 생성·수정·삭제 기능으로 데이터 관리 흐름을 체험합니다.</p></article>
+      </div>
+    </section>
+
+    <section id="architecture" class="architecture-section page-shell" aria-labelledby="architecture-title">
+      <div><p class="eyebrow">IMPLEMENTATION</p><h2 id="architecture-title">구현 구조</h2><p>공개 페이지는 정적 데모이며, 원본 프로젝트는 전자정부프레임워크·Spring MVC·MyBatis·PostgreSQL 계층으로 구성했습니다.</p></div>
+      <div class="architecture-flow" aria-label="구현 기술 흐름"><span>KRDS UI</span><i></i><span>Web Crypto API</span><i></i><span>Session Data</span><i></i><span>AES-256-GCM</span></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell footer-row"><div><strong>공공시설 데이터 보호센터</strong><p>포트폴리오용 가상 서비스 · 실제 행정서비스가 아닙니다.</p></div><p>KRDS 기반 UI · AES-256-GCM Demo</p></div>
+  </footer>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header><div><p id="modal-kicker" class="eyebrow">DATA ACTION</p><h2 id="modal-title">-</h2><p id="modal-description">-</p></div><button class="modal-close" type="button" aria-label="닫기" data-close-modal>×</button></header>
+      <div id="modal-content" class="modal-content"></div>
+      <footer id="modal-actions" class="modal-actions"></footer>
+    </section>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

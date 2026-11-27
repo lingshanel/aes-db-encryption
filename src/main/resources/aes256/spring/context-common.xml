@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	xsi:schemaLocation="
+        http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        http://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd">
+
+	<!-- Service, Repository 검색 -->
+	<context:component-scan
+		base-package="tabledata, crypto">
+		<context:exclude-filter type="annotation"
+			expression="org.springframework.stereotype.Controller" />
+	</context:component-scan>
+
+	<!-- PostgreSQL 연결 -->
+	<bean id="dataSource"
+		class="org.apache.commons.dbcp2.BasicDataSource"
+		destroy-method="close">
+
+		<property name="driverClassName"
+			value="org.postgresql.Driver" />
+
+		<property name="url"
+			value="#{systemEnvironment['AES_DB_URL']}" />
+
+		<property name="username" value="#{systemEnvironment['AES_DB_USERNAME']}" />
+
+		<property name="password" value="#{systemEnvironment['AES_DB_PASSWORD']}" />
+
+		<property name="initialSize" value="1" />
+		<property name="maxTotal" value="8" />
+		<property name="validationQuery" value="SELECT 1" />
+		<property name="testOnBorrow" value="true" />
+	</bean>
+
+	<!-- MyBatis 설정 -->
+	<bean id="sqlSession"
+		class="org.mybatis.spring.SqlSessionFactoryBean">
+
+		<property name="dataSource" ref="dataSource" />
+
+		<!-- 현재 실제 SQL XML 폴더 -->
+		<property name="mapperLocations"
+			value="classpath:/TableData.sql/*.xml" />
+
+		<property name="configuration">
+			<bean class="org.apache.ibatis.session.Configuration">
+				<property name="callSettersOnNulls" value="true" />
+			</bean>
+		</property>
+
+	</bean>
+
+	<!-- 트랜잭션 설정 -->
+	<bean id="transactionManager"
+		class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+		<property name="dataSource" ref="dataSource" />
+	</bean>
+
+	<tx:annotation-driven
+		transaction-manager="transactionManager" />
+
+	<!-- Crypto MyBatis Mapper 인터페이스 검색 및 프록시 빈 등록 -->
+	<bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+		<property name="basePackage" value="crypto.service.impl" />
+		<property name="sqlSessionFactoryBeanName" value="sqlSession" />
+	</bean>
+
+</beans>
